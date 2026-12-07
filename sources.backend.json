@@ -881,6 +881,16 @@
             "openMergeRequestsCount": 0
         },
         {
+            "slug": "twilio",
+            "title": "Twilio",
+            "url": "https://git.xtelecom.ro/laravel-enso/twilio",
+            "branch": "main",
+            "updated": false,
+            "openIssuesCount": 0,
+            "openMergeRequestsCount": 0,
+            "documentationStatus": "red"
+        },
+        {
             "slug": "typesense",
             "title": "Typesense",
             "url": "https://github.com/laravel-enso/typesense",
