@@ -2,7 +2,7 @@ import { viteBundler } from '@vuepress/bundler-vite'
 import { removePwaPlugin } from '@vuepress/plugin-remove-pwa'
 import { searchPlugin } from '@vuepress/plugin-search'
 import { defaultTheme } from '@vuepress/theme-default'
-import { readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { defineUserConfig } from 'vuepress'
 
@@ -357,7 +357,9 @@ const repositorySidebar = Object.fromEntries(
             {
                 text: section.title,
                 collapsible: false,
-                children: section.sources.map((source) => `/${section.id}/${source.slug}.md`),
+                children: section.sources
+                    .map((source) => `/${section.id}/${source.slug}.md`)
+                    .filter((link) => existsSync(path.join(process.cwd(), 'docs', link))),
             },
         ],
     ]),

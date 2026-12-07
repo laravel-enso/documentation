@@ -1561,22 +1561,6 @@ const clearGeneratedPages = async (sectionRoot) => {
     }
 }
 
-const listLocalGeneratedSlugs = async (sectionRoot) => {
-    try {
-        const entries = await readdir(path.join(root, sectionRoot), { withFileTypes: true })
-
-        return new Set(entries
-            .filter((entry) => entry.isFile() && entry.name !== 'README.md' && entry.name.endsWith('.md'))
-            .map((entry) => entry.name.replace(/\.md$/u, '')))
-    } catch (error) {
-        if (error && typeof error === 'object' && 'code' in error && error.code === 'ENOENT') {
-            return new Set()
-        }
-
-        throw error
-    }
-}
-
 const syncLocalPackage = async ({ section, source, reason }) => {
     const packageRoot = localPackageRoot(section.id, source)
     const readmeFile = path.join(packageRoot, 'README.md')
@@ -1625,13 +1609,7 @@ const isTransientSyncError = (error) => {
         || message.includes('eai_again')
 }
 
-const syncSource = async ({ section, source, localSlugs = null, force = false }) => {
-    if (!force && localSlugs && !localSlugs.has(source.slug)) {
-        process.stdout.write(`skipped ${section.id}/${source.slug}\n`)
-
-        return { retained: true, synced: false, deferred: false, pruned: false }
-    }
-
+const syncSource = async ({ section, source }) => {
     try {
         const metadata = await fetchRepoMetadata(source)
 
@@ -1682,11 +1660,10 @@ const syncSource = async ({ section, source, localSlugs = null, force = false })
 const syncSections = async (sections) => {
     for (const section of sections) {
         await mkdir(path.join(cacheRoot, section.id), { recursive: true })
-        const localSlugs = await listLocalGeneratedSlugs(section.root)
         const retainedSources = []
 
         for (const source of section.sources) {
-            const result = await syncSource({ section, source, localSlugs })
+            const result = await syncSource({ section, source })
 
             if (result.retained) {
                 retainedSources.push(source)
@@ -1711,7 +1688,7 @@ const syncTargetSources = async (sections, matches) => {
         await mkdir(path.join(cacheRoot, section.id), { recursive: true })
 
         for (const { source } of grouped.get(section.id) ?? []) {
-            const result = await syncSource({ section, source, force: true })
+            const result = await syncSource({ section, source })
 
             if (!result.retained) {
                 section.sources = section.sources.filter((candidate) => candidate.slug !== source.slug)
